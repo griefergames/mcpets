@@ -687,15 +687,9 @@ class PetDetailsUI(
         }
 
         override suspend fun onInteract(event: UIClickEvent) {
-            if (!GlobalConfig.getInstance().isNameable) return
             val player = event.whoClicked
-            bukkitThread<Unit> {
-                val active = context.activeInstance(player)
-                if (active != null && active.isStillHere()) {
-                    PetRenameDialog.open(player, context.pet) {
-                        context.reopen(player)
-                    }
-                }
+            PetRenameDialog.open(player, context.pet) {
+                context.reopen(player)
             }
         }
 
