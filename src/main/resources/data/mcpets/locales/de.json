@@ -175,6 +175,30 @@
               "lore": "§7Klicke, um das Menü zu schließen"
             }
           }
+        },
+        "dialog": {
+          "rename": {
+            "title": "§8Pet umbenennen: {0}",
+            "body": "§7Gib einen neuen Namen für dein Pet ein (max. {0} Zeichen).",
+            "input_label": "§fNeuer Name",
+            "button": {
+              "confirm": "§aUmbenennen",
+              "confirm_tooltip": "§7Speichert den neuen Namen für dein Pet",
+              "reset": "§eName zurücksetzen",
+              "reset_tooltip": "§7Entfernt den benutzerdefinierten Namen",
+              "cancel": "§cAbbrechen",
+              "cancel_tooltip": "§7Bricht das Umbenennen ab"
+            },
+            "success": "§aDein Pet heißt jetzt §e{0}§a.",
+            "reset_success": "§aDer Name deines Pets wurde zurückgesetzt.",
+            "error": {
+              "disabled": "§cDas Umbenennen von Pets ist derzeit deaktiviert.",
+              "not_active": "§cDein Pet muss aktiv sein, um es umzubenennen.",
+              "empty": "§cBitte gib einen gültigen Namen ein.",
+              "too_long": "§cDer Name darf maximal {0} Zeichen lang sein.",
+              "blacklisted": "§cDer Name enthält ein nicht erlaubtes Wort (§e{0}§c)."
+            }
+          }
         }
       }
     }

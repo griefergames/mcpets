@@ -1,8 +1,10 @@
 package net.griefergames.mcpets.ui
 
 import fr.nocsy.mcpets.data.Pet
+import fr.nocsy.mcpets.data.config.Language
 import fr.nocsy.mcpets.data.livingpets.PetStats
 import fr.nocsy.mcpets.data.sql.PlayerData
+import fr.nocsy.mcpets.utils.Utils
 import org.bukkit.entity.Player
 
 internal fun Pet.activeInstanceFor(player: Player): Pet? {
@@ -16,14 +18,20 @@ internal fun Pet.resolveStatsFor(player: Player, active: Pet? = activeInstanceFo
 }
 
 internal fun Pet.resolveNicknameFor(player: Player, active: Pet? = activeInstanceFor(player)): String? {
-    val activeName = active?.currentName?.takeIf { it.isNotBlank() }
+    val activeName = active?.currentName?.takeIf(::isCustomNickname)
     if (activeName != null) return activeName
-    val copyName = currentName?.takeIf { it.isNotBlank() }
+    val copyName = currentName?.takeIf(::isCustomNickname)
     if (copyName != null) return copyName
     return PlayerData.get(player.uniqueId)
         ?.mapOfRegisteredNames
         ?.get(id)
-        ?.takeIf { it.isNotBlank() }
+        ?.takeIf(::isCustomNickname)
+}
+
+private fun isCustomNickname(name: String): Boolean {
+    if (name.isBlank()) return false
+    val removeTag = Utils.stripColors(Language.TAG_TO_REMOVE_NAME.message)
+    return !Utils.stripColors(name).equals(removeTag, ignoreCase = true)
 }
 
 internal fun resolveCurrentHealth(active: Pet?, stats: PetStats): Double {

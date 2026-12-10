@@ -1,0 +1,268 @@
+package net.griefergames.mcpets.ui
+
+import fr.nocsy.mcpets.MCPets
+import fr.nocsy.mcpets.PPermission
+import fr.nocsy.mcpets.data.Pet
+import fr.nocsy.mcpets.data.config.GlobalConfig
+import fr.nocsy.mcpets.data.config.Language
+import fr.nocsy.mcpets.utils.Utils
+import io.papermc.paper.dialog.Dialog
+import io.papermc.paper.dialog.DialogResponseView
+import io.papermc.paper.registry.data.dialog.ActionButton
+import io.papermc.paper.registry.data.dialog.DialogBase
+import io.papermc.paper.registry.data.dialog.action.DialogAction
+import io.papermc.paper.registry.data.dialog.body.DialogBody
+import io.papermc.paper.registry.data.dialog.input.DialogInput
+import io.papermc.paper.registry.data.dialog.type.DialogType
+import kotlinx.coroutines.launch
+import net.griefergames.mcpets.displayName
+import net.griefergames.mcpets.mcPetsScope
+import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickCallback
+import net.kyori.adventure.text.i18n
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import net.kyori.adventure.translation.GlobalTranslator
+import org.bukkit.Bukkit
+import org.bukkit.entity.Player
+
+/**
+ * Paper Dialog for renaming an active pet.
+ *
+ * Dialog packets skip singularity-i18n's packet rewriter, so all [i18n] components
+ * rendered inside the dialog must be resolved via [GlobalTranslator] before [Player.showDialog].
+ */
+object PetRenameDialog {
+
+    private const val INPUT_KEY = "pet_name"
+    private const val INPUT_WIDTH = 300
+    private const val BUTTON_WIDTH = 150
+    private const val COLOR_CODE_ALLOWANCE = 64
+    private const val MAX_COLORED_INPUT_LENGTH = 256
+
+    fun open(
+        player: Player,
+        pet: Pet,
+        onDone: (suspend () -> Unit)? = null
+    ) {
+        runOnMain {
+            if (!GlobalConfig.getInstance().isNameable) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.disabled"))
+                return@runOnMain
+            }
+
+            val active = pet.activeInstanceFor(player)
+            if (active == null || !active.isStillHere()) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.not_active"))
+                return@runOnMain
+            }
+
+            val maxNameLength = GlobalConfig.getInstance().maxNameLength.coerceAtLeast(1)
+            val hasColorPermission = player.hasPermission(PPermission.COLOR.permission)
+            val inputMaxLength = if (hasColorPermission) {
+                maxOf(maxNameLength, (maxNameLength + COLOR_CODE_ALLOWANCE).coerceAtMost(MAX_COLORED_INPUT_LENGTH))
+            } else {
+                maxNameLength
+            }
+
+            val initialName = resolveInitialName(player, pet, active, hasColorPermission, inputMaxLength)
+
+            player.closeInventory()
+
+            val confirmButton = ActionButton.create(
+                player.resolve(i18n("mcpets.dialog.rename.button.confirm")),
+                player.resolve(i18n("mcpets.dialog.rename.button.confirm_tooltip")),
+                BUTTON_WIDTH,
+                DialogAction.customClick(
+                    { view, audience -> handleConfirm(view, audience, pet, onDone) },
+                    ClickCallback.Options.builder().uses(1).build()
+                )
+            )
+
+            val resetButton = ActionButton.create(
+                player.resolve(i18n("mcpets.dialog.rename.button.reset")),
+                player.resolve(i18n("mcpets.dialog.rename.button.reset_tooltip")),
+                BUTTON_WIDTH,
+                DialogAction.customClick(
+                    { _, audience -> handleReset(audience, pet, onDone) },
+                    ClickCallback.Options.builder().uses(1).build()
+                )
+            )
+
+            val cancelButton = ActionButton.create(
+                player.resolve(i18n("mcpets.dialog.rename.button.cancel")),
+                player.resolve(i18n("mcpets.dialog.rename.button.cancel_tooltip")),
+                BUTTON_WIDTH,
+                DialogAction.customClick(
+                    { _, _ -> triggerDone(onDone) },
+                    ClickCallback.Options.builder().uses(1).build()
+                )
+            )
+
+            val dialog = Dialog.create { builder ->
+                builder.empty()
+                    .base(
+                        DialogBase.builder(player.resolve(i18n("mcpets.dialog.rename.title", pet.displayName(false))))
+                            .canCloseWithEscape(true)
+                            .afterAction(DialogBase.DialogAfterAction.CLOSE)
+                            .body(
+                                listOf(
+                                    DialogBody.plainMessage(
+                                        player.resolve(i18n("mcpets.dialog.rename.body", maxNameLength))
+                                    )
+                                )
+                            )
+                            .inputs(
+                                listOf(
+                                    DialogInput.text(
+                                        INPUT_KEY,
+                                        player.resolve(i18n("mcpets.dialog.rename.input_label"))
+                                    )
+                                        .labelVisible(true)
+                                        .initial(initialName)
+                                        .maxLength(inputMaxLength)
+                                        .width(INPUT_WIDTH)
+                                        .build()
+                                )
+                            )
+                            .build()
+                    )
+                    .type(
+                        DialogType.multiAction(
+                            listOf(confirmButton, resetButton),
+                            cancelButton,
+                            2
+                        )
+                    )
+            }
+
+            player.showDialog(dialog)
+        }
+    }
+
+    private fun handleConfirm(
+        view: DialogResponseView,
+        audience: Audience,
+        pet: Pet,
+        onDone: (suspend () -> Unit)?
+    ) {
+        val player = audience as? Player ?: return
+        runOnMain {
+            if (!GlobalConfig.getInstance().isNameable) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.disabled"))
+                return@runOnMain
+            }
+
+            val active = pet.activeInstanceFor(player)
+            if (active == null || !active.isStillHere()) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.not_active"))
+                return@runOnMain
+            }
+
+            val sanitized = view.getText(INPUT_KEY)
+                .orEmpty()
+                .trim()
+                .replace("'", "")
+                .replace(";;", ";")
+                .replace(";;;", ";")
+
+            if (sanitized.isEmpty()) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.empty"))
+                triggerDone(onDone)
+                return@runOnMain
+            }
+
+            val removeTag = Utils.stripColors(Language.TAG_TO_REMOVE_NAME.message)
+            if (Utils.stripColors(sanitized).equals(removeTag, ignoreCase = true)) {
+                active.setDisplayName(Language.TAG_TO_REMOVE_NAME.message, true, false)
+                player.sendMessage(i18n("mcpets.dialog.rename.reset_success"))
+                triggerDone(onDone)
+                return@runOnMain
+            }
+
+            val blacklistedWord = Utils.isInBlackList(sanitized)
+            if (blacklistedWord != null) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.blacklisted", blacklistedWord))
+                triggerDone(onDone)
+                return@runOnMain
+            }
+
+            val stripColor = !player.hasPermission(PPermission.COLOR.permission)
+            val plainName = Utils.stripColors(sanitized).trim()
+            if (plainName.isEmpty()) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.empty"))
+                triggerDone(onDone)
+                return@runOnMain
+            }
+
+            val maxNameLength = GlobalConfig.getInstance().maxNameLength.coerceAtLeast(1)
+            if (plainName.length > maxNameLength) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.too_long", maxNameLength))
+                triggerDone(onDone)
+                return@runOnMain
+            }
+
+            active.setDisplayName(sanitized, true, stripColor)
+            val appliedName = active.currentName?.takeIf { it.isNotBlank() } ?: sanitized
+            player.sendMessage(i18n("mcpets.dialog.rename.success", Utils.toComponent(appliedName)))
+            triggerDone(onDone)
+        }
+    }
+
+    private fun handleReset(
+        audience: Audience,
+        pet: Pet,
+        onDone: (suspend () -> Unit)?
+    ) {
+        val player = audience as? Player ?: return
+        runOnMain {
+            if (!GlobalConfig.getInstance().isNameable) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.disabled"))
+                return@runOnMain
+            }
+
+            val active = pet.activeInstanceFor(player)
+            if (active == null || !active.isStillHere()) {
+                player.sendMessage(i18n("mcpets.dialog.rename.error.not_active"))
+                return@runOnMain
+            }
+
+            active.setDisplayName(Language.TAG_TO_REMOVE_NAME.message, true, false)
+            player.sendMessage(i18n("mcpets.dialog.rename.reset_success"))
+            triggerDone(onDone)
+        }
+    }
+
+    private fun resolveInitialName(
+        player: Player,
+        pet: Pet,
+        active: Pet,
+        hasColorPermission: Boolean,
+        inputMaxLength: Int
+    ): String {
+        val currentNickname = pet.resolveNicknameFor(player, active)
+        val raw = if (currentNickname != null) {
+            if (hasColorPermission) currentNickname else Utils.stripColors(currentNickname)
+        } else {
+            PlainTextComponentSerializer.plainText().serialize(player.resolve(pet.displayName(false)))
+        }
+        return raw.take(inputMaxLength)
+    }
+
+    private fun triggerDone(onDone: (suspend () -> Unit)?) {
+        if (onDone != null) {
+            mcPetsScope.launch { onDone() }
+        }
+    }
+
+    private fun runOnMain(block: () -> Unit) {
+        if (Bukkit.isPrimaryThread()) {
+            block()
+        } else {
+            Bukkit.getScheduler().runTask(MCPets.getInstance(), Runnable(block))
+        }
+    }
+
+    private fun Player.resolve(component: Component): Component =
+        GlobalTranslator.render(component, locale())
+}
