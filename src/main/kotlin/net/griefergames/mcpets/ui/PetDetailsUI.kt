@@ -674,11 +674,7 @@ class PetDetailsUI(
             if (nickname != null) {
                 lore.add(i18n("mcpets.inventory.pet_details.rename.current", nickname))
             }
-            if (active != null) {
-                lore.add(i18n("mcpets.inventory.pet_details.rename.lore"))
-            } else {
-                lore.add(i18n("mcpets.inventory.pet_details.rename.requires_active"))
-            }
+            lore.add(i18n("mcpets.inventory.pet_details.rename.lore"))
             return buildIcon(
                 Material.NAME_TAG,
                 i18n("mcpets.inventory.pet_details.rename.title"),
