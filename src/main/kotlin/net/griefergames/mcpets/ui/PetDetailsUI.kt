@@ -8,12 +8,14 @@ import fr.nocsy.mcpets.data.livingpets.PetLevel
 import fr.nocsy.mcpets.data.livingpets.PetStats
 import fr.nocsy.mcpets.data.sql.PlayerData
 import fr.nocsy.mcpets.listeners.PetInteractionMenuListener
+import io.papermc.paper.datacomponent.DataComponentTypes
 import net.griefergames.mcpets.displayName
 import net.griefergames.singularity.resourcepack.extension.setCustomModelData
 import net.griefergames.singularity.ui.bukkitThread
 import net.griefergames.singularity.ui.framework.UIClickEvent
 import net.griefergames.singularity.ui.framework.component.UIItem
 import net.griefergames.singularity.ui.library.standard.InventoryUI
+import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.i18n
 import org.bukkit.Material
@@ -21,6 +23,7 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 class PetDetailsUI(
@@ -200,10 +203,11 @@ class PetDetailsUI(
             val isMaxLevel = nextLevel == null || nextLevel == currentLevel
 
             if (isMaxLevel) {
-                return buildIcon(
-                    Material.LIME_STAINED_GLASS_PANE,
-                    i18n("mcpets.inventory.pet_details.xp.title_max"),
-                    listOf(
+                return buildXpSegmentIcon(
+                    segmentIndex = segmentIndex,
+                    fillPercent = 100,
+                    title = i18n("mcpets.inventory.pet_details.xp.title_max"),
+                    lore = listOf(
                         i18n("mcpets.inventory.pet_details.xp.level", currentLevel.levelName),
                         i18n("mcpets.inventory.pet_details.xp.max_level"),
                         i18n("mcpets.inventory.pet_details.xp.total", formatNumber(stats.experience))
@@ -213,17 +217,16 @@ class PetDetailsUI(
 
             val currentThreshold = currentLevel.expThreshold
             val nextThreshold = nextLevel.expThreshold
-            val span = (nextThreshold - currentThreshold).coerceAtLeast(1.0)
-            val progress = ((stats.experience - currentThreshold) / span).coerceIn(0.0, 1.0)
-            val filledSegments = (progress * XP_SEGMENTS).roundToInt().coerceIn(0, XP_SEGMENTS)
-            val isFilled = segmentIndex < filledSegments
+            val progress = calculateXpProgress(stats.experience, currentThreshold, nextThreshold)
+            val fillPercent = calculateXpSegmentFill(segmentIndex, progress)
             val percent = (progress * 100.0).roundToInt().coerceIn(0, 100)
             val remaining = (nextThreshold - stats.experience).coerceAtLeast(0.0)
 
-            return buildIcon(
-                if (isFilled) Material.LIME_STAINED_GLASS_PANE else Material.GRAY_STAINED_GLASS_PANE,
-                i18n("mcpets.inventory.pet_details.xp.title", percent),
-                listOf(
+            return buildXpSegmentIcon(
+                segmentIndex = segmentIndex,
+                fillPercent = fillPercent,
+                title = i18n("mcpets.inventory.pet_details.xp.title", percent),
+                lore = listOf(
                     i18n("mcpets.inventory.pet_details.xp.level_progress", currentLevel.levelName, nextLevel.levelName),
                     i18n(
                         "mcpets.inventory.pet_details.xp.numbers",
@@ -797,7 +800,53 @@ class PetDetailsUI(
 
     companion object {
         private const val XP_SEGMENTS = 7
+        private const val XP_SEGMENT_STEPS = 4
+        private const val XP_ITEM_MODEL_NAMESPACE = "griefergames"
         private const val CLICK_SOUND = "griefergames:gui.click_general"
+
+        internal fun calculateXpProgress(
+            experience: Double,
+            currentThreshold: Double,
+            nextThreshold: Double
+        ): Double {
+            val needed = nextThreshold - currentThreshold
+            if (needed <= 0.0) return 1.0
+            return ((experience - currentThreshold) / needed).coerceIn(0.0, 1.0)
+        }
+
+        internal fun calculateXpSegmentFill(segmentIndex: Int, progress: Double): Int {
+            val clampedProgress = progress.coerceIn(0.0, 1.0)
+            val quarters = floor(clampedProgress * XP_SEGMENTS * XP_SEGMENT_STEPS).toInt()
+                .coerceIn(0, XP_SEGMENTS * XP_SEGMENT_STEPS)
+            return (quarters - segmentIndex * XP_SEGMENT_STEPS).coerceIn(0, XP_SEGMENT_STEPS) * 25
+        }
+
+        internal fun xpSegmentModelKey(segmentIndex: Int, fillPercent: Int): String {
+            val position = when (segmentIndex) {
+                0 -> "left"
+                XP_SEGMENTS - 1 -> "right"
+                else -> "mid"
+            }
+            return "custom/gui/mcpets/xp/${position}_${fillPercent}"
+        }
+
+        private fun buildXpSegmentIcon(
+            segmentIndex: Int,
+            fillPercent: Int,
+            title: Component,
+            lore: List<Component>
+        ): ItemStack {
+            return ItemStack(Material.PAPER).apply {
+                editMeta { meta ->
+                    meta.displayName(title)
+                    meta.lore(lore)
+                }
+                setData(
+                    DataComponentTypes.ITEM_MODEL,
+                    Key.key(XP_ITEM_MODEL_NAMESPACE, xpSegmentModelKey(segmentIndex, fillPercent))
+                )
+            }
+        }
 
         private fun buildLockedIcon(
             title: Component,
