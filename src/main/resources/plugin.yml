@@ -11,6 +11,8 @@ database: false
 prefix: '${project.name}'
 depend:
   - MythicMobs
+  - SingularityI18n
+  - SingularityUI
 softdepend:
   - ModelEngine
   - BetterModel

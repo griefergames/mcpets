@@ -9,7 +9,7 @@ if (!providers.environmentVariable("CLOUD_AUTOUPDATE_BUILD").isPresent) {
 }
 
 group = "fr.nocsy"
-version = "4.2.1"
+version = "4.2.2"
 
 java {
     toolchain {
