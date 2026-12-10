@@ -1,10 +1,12 @@
 package net.griefergames.mcpets
 
 import fr.nocsy.mcpets.data.Pet
+import net.griefergames.singularity.i18n.I18nService
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.i18n
 import net.kyori.adventure.text.`object`.ObjectContents
+import org.bukkit.Bukkit
 
 fun petSpriteObject(): Component {
     return Component.`object`(
@@ -14,9 +16,25 @@ fun petSpriteObject(): Component {
         )
     )
 }
+
+internal fun hasI18nTranslation(key: String): Boolean {
+    return runCatching {
+        Bukkit.getServer()?.servicesManager
+            ?.getRegistration(I18nService::class.java)
+            ?.provider
+            ?.getOrNull(null, key) != null
+    }.getOrDefault(false)
+}
+
 fun Pet.displayName(withSprite: Boolean = false): Component {
-    if(withSprite) {
-        return petSpriteObject().append(Component.text(" ").append(i18n("mcpets.pet.${this.id.lowercase()}.name")))
+    val key = "mcpets.pet.${this.id.lowercase()}.name"
+    val name = if (hasI18nTranslation(key)) {
+        i18n(key)
+    } else {
+        this.icon?.itemMeta?.displayName() ?: Component.text(this.id)
     }
-    return i18n("mcpets.pet.${this.id.lowercase()}.name")
+    if (withSprite) {
+        return petSpriteObject().append(Component.text(" ").append(name))
+    }
+    return name
 }

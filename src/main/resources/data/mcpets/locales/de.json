@@ -5,7 +5,21 @@
       "mcpets": {
         "inventory": {
           "pets": {
-            "title": "§8Deine Pets"
+            "title": "§8Deine Pets",
+            "item": {
+              "name_with_nickname": "{0} §7(§e{1}§7)",
+              "status": {
+                "active": "§7Status: §aAktiv",
+                "available": "§7Status: §aVerfügbar",
+                "locked": "§7Status: §cGesperrt",
+                "respawn_cooldown": "§7Status: §cRespawn-Cooldown ({0})",
+                "revoke_cooldown": "§7Status: §eAbruf-Cooldown ({0})"
+              },
+              "level": "§7Level: §e{0}",
+              "hp": "§7Leben: §c{0} §7/ §c{1}",
+              "xp": "§7Erfahrungspunkte: §f{0} §7/ §f{1}",
+              "xp_max": "§7Erfahrungspunkte: §6Max-Level"
+            }
           },
           "pet_details": {
             "title": "§8Pet-Details: {0}",
@@ -91,14 +105,15 @@
                 "permission": "§7Berechtigung: {0}",
                 "permission_granted": "§aVorhanden",
                 "permission_missing": "§cFehlt"
-              },
-              "signals": {
-                "title": "§dSignale",
-                "entry": "§8• §f{0}",
-                "none": "§7Keine Signale verfügbar",
-                "give_stick": "§aKlicke, um den Signal-Stab zu erhalten",
-                "stick_disabled": "§7Signal-Stab über Menü deaktiviert"
               }
+            },
+            "mode": {
+              "title_active": "§aModus: Aktiv",
+              "title_passive": "§7Modus: Passiv",
+              "description_active": "§7Dein Pet greift Ziele an und kämpft mit.",
+              "description_passive": "§7Dein Pet greift nicht an und verursacht keinen Schaden.",
+              "click_to_passive": "§eKlicke, um auf §7Passiv §ezu wechseln",
+              "click_to_active": "§eKlicke, um auf §aAktiv §ezu wechseln"
             },
             "battle": {
               "coming_soon": "§7Bald verfügbar",

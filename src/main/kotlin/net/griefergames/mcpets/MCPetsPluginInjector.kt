@@ -9,6 +9,9 @@ import net.griefergames.cluster.primitive.cluster.ClusterManager
 import net.griefergames.mcpets.active.ClusterActivePetListener
 import net.griefergames.mcpets.active.ClusterActivePetStore
 import net.griefergames.mcpets.levels.StandardizedLevelManager
+import net.griefergames.mcpets.mode.PetModeListener
+import net.griefergames.mcpets.mode.PetModeService
+import net.griefergames.mcpets.mode.PetModeStore
 import net.griefergames.mcpets.plotsquared.PlotSquaredPetMetadataListener
 import net.griefergames.mcpets.plotsquared.PlotSquaredPets
 import net.griefergames.mcpets.plotsquared.PlotSquaredPetsListener
@@ -19,6 +22,7 @@ import java.util.concurrent.ForkJoinPool
 import java.util.logging.Level
 
 lateinit var mcPetsScope: CoroutineScope
+internal var petModeService: PetModeService? = null
 
 class MCPetsPluginInjector(
     private val plugin: MCPets
@@ -28,6 +32,7 @@ class MCPetsPluginInjector(
     private var plotSquaredPetsListener: PlotSquaredPetsListener? = null
     private var plotSquaredPetMetadataListener: PlotSquaredPetMetadataListener? = null
     private var levelManager: StandardizedLevelManager? = null
+    private var petModeListener: PetModeListener? = null
 
     fun onLoad() {
         val dis = ForkJoinPool().asCoroutineDispatcher()
@@ -58,6 +63,7 @@ class MCPetsPluginInjector(
 
     fun onEnable() {
         levelManager = StandardizedLevelManager(plugin).also { it.start() }
+        enablePetModes()
         enableClusterHandoff()
         enablePlotSquaredPets()
     }
@@ -74,6 +80,10 @@ class MCPetsPluginInjector(
         levelManager?.stop()
         levelManager = null
 
+        petModeListener?.stop()
+        petModeListener = null
+        petModeService = null
+
         plotSquaredPetMetadataListener?.stop()
         plotSquaredPetMetadataListener = null
 
@@ -88,6 +98,14 @@ class MCPetsPluginInjector(
         }
         HandlerList.unregisterAll(listener)
         activePetListener = null
+    }
+
+    private fun enablePetModes() {
+        val service = PetModeService(PetModeStore(plugin))
+        val listener = PetModeListener(plugin, service)
+        listener.start()
+        petModeService = service
+        petModeListener = listener
     }
 
     private fun enableClusterHandoff() {

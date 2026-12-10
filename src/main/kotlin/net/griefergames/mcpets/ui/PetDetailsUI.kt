@@ -10,6 +10,8 @@ import fr.nocsy.mcpets.data.sql.PlayerData
 import fr.nocsy.mcpets.listeners.PetInteractionMenuListener
 import io.papermc.paper.datacomponent.DataComponentTypes
 import net.griefergames.mcpets.displayName
+import net.griefergames.mcpets.mode.PetCombatMode
+import net.griefergames.mcpets.petModeService
 import net.griefergames.singularity.resourcepack.extension.setCustomModelData
 import net.griefergames.singularity.ui.bukkitThread
 import net.griefergames.singularity.ui.framework.UIClickEvent
@@ -49,11 +51,11 @@ class PetDetailsUI(
         register(3, 3, ModifierStatItem(ModifierStatType.RESISTANCE, this))
         register(4, 3, ModifierStatItem(ModifierStatType.POWER, this))
 
-        // Row 4, cols 1..4: MCPets utility info
+        // Row 4, cols 1..4: MCPets utility info & mode toggle
         register(1, 4, CooldownInfoItem(this))
         register(2, 4, InventoryInfoItem(this))
         register(3, 4, RideInfoItem(this))
-        register(4, 4, SignalsInfoItem(this))
+        register(4, 4, PetModeToggleItem(this))
 
         // Row 3 & Row 4, cols 6..9: Battle profile placeholders
         register(6, 3, BattleSlotItem(PetBattleSlot.TYPE, this))
@@ -118,6 +120,18 @@ class PetDetailsUI(
             } else {
                 pet.copy().spawnWithMessage(player)
             }
+        }
+        update(true)
+    }
+
+    internal fun resolveMode(player: Player): PetCombatMode {
+        return petModeService?.getMode(player, pet.id) ?: PetCombatMode.ACTIVE
+    }
+
+    internal suspend fun toggleMode(player: Player) {
+        val service = petModeService ?: return
+        bukkitThread<Unit> {
+            service.toggleMode(player, pet.id)
         }
         update(true)
     }
@@ -545,51 +559,48 @@ class PetDetailsUI(
         }
     }
 
-    private class SignalsInfoItem(private val context: PetDetailsUI) : UIItem() {
+    private class PetModeToggleItem(private val context: PetDetailsUI) : UIItem() {
         override suspend fun render(previous: ItemStack?): ItemStack {
-            val pet = context.pet
-            val signals = pet.signals?.filter { it.isNotBlank() }.orEmpty()
-            val lore = mutableListOf<Component>()
-
-            if (signals.isEmpty()) {
-                lore.add(i18n("mcpets.inventory.pet_details.info.signals.none"))
-            } else {
-                signals.forEach { signal ->
-                    lore.add(i18n("mcpets.inventory.pet_details.info.signals.entry", signal))
-                }
-            }
-
-            lore.add(Component.empty())
-            if (pet.isEnableSignalStickFromMenu && pet.signalStick != null) {
-                lore.add(i18n("mcpets.inventory.pet_details.info.signals.give_stick"))
-            } else {
-                lore.add(i18n("mcpets.inventory.pet_details.info.signals.stick_disabled"))
+            val player = viewer.get()
+            val mode = context.resolveMode(player)
+            val display = when (mode) {
+                PetCombatMode.ACTIVE -> ModeDisplay(
+                    material = Material.IRON_SWORD,
+                    titleKey = "mcpets.inventory.pet_details.mode.title_active",
+                    descriptionKey = "mcpets.inventory.pet_details.mode.description_active",
+                    actionKey = "mcpets.inventory.pet_details.mode.click_to_passive"
+                )
+                PetCombatMode.PASSIVE -> ModeDisplay(
+                    material = Material.FEATHER,
+                    titleKey = "mcpets.inventory.pet_details.mode.title_passive",
+                    descriptionKey = "mcpets.inventory.pet_details.mode.description_passive",
+                    actionKey = "mcpets.inventory.pet_details.mode.click_to_active"
+                )
             }
 
             return buildIcon(
-                Material.BLAZE_ROD,
-                i18n("mcpets.inventory.pet_details.info.signals.title"),
-                lore
+                display.material,
+                i18n(display.titleKey),
+                listOf(
+                    i18n(display.descriptionKey),
+                    Component.empty(),
+                    i18n(display.actionKey)
+                )
             )
         }
 
         override suspend fun onInteract(event: UIClickEvent) {
-            val pet = context.pet
-            if (!pet.isEnableSignalStickFromMenu || pet.signalStick == null) return
-            val player = event.whoClicked
-            bukkitThread<Unit> {
-                val target = context.activeInstance(player) ?: pet.copy().apply { owner = player.uniqueId }
-                target.giveStickSignals(player)
-            }
+            context.toggleMode(event.whoClicked)
         }
 
-        override fun getInteractSound(): String? {
-            return if (context.pet.isEnableSignalStickFromMenu && context.pet.signalStick != null) {
-                CLICK_SOUND
-            } else {
-                null
-            }
-        }
+        override fun getInteractSound(): String = CLICK_SOUND
+
+        private data class ModeDisplay(
+            val material: Material,
+            val titleKey: String,
+            val descriptionKey: String,
+            val actionKey: String
+        )
     }
 
     // --- Row 3 & Row 4, Cols 6-9: Battle Profile Placeholders ---
