@@ -91,14 +91,15 @@
                 "permission": "§7Berechtigung: {0}",
                 "permission_granted": "§aVorhanden",
                 "permission_missing": "§cFehlt"
-              },
-              "signals": {
-                "title": "§dSignale",
-                "entry": "§8• §f{0}",
-                "none": "§7Keine Signale verfügbar",
-                "give_stick": "§aKlicke, um den Signal-Stab zu erhalten",
-                "stick_disabled": "§7Signal-Stab über Menü deaktiviert"
               }
+            },
+            "mode": {
+              "title_active": "§aModus: Aktiv",
+              "title_passive": "§7Modus: Passiv",
+              "description_active": "§7Dein Pet greift Ziele an und kämpft mit.",
+              "description_passive": "§7Dein Pet greift nicht an und verursacht keinen Schaden.",
+              "click_to_passive": "§eKlicke, um auf §7Passiv §ezu wechseln",
+              "click_to_active": "§eKlicke, um auf §aAktiv §ezu wechseln"
             },
             "battle": {
               "coming_soon": "§7Bald verfügbar",
