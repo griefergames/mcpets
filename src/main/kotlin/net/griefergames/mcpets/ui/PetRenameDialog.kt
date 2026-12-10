@@ -25,6 +25,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import net.kyori.adventure.translation.GlobalTranslator
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
+import org.bukkit.plugin.java.JavaPlugin
 import java.util.logging.Level
 
 /**
@@ -81,7 +82,7 @@ object PetRenameDialog {
             // Close the inventory first and open the dialog on the next tick so the client's
             // container-close packet does not race with or dismiss the incoming dialog screen.
             player.closeInventory()
-            Bukkit.getScheduler().runTaskLater(MCPets.getInstance(), Runnable {
+            Bukkit.getScheduler().runTaskLater(JavaPlugin.getPlugin(MCPets::class.java), Runnable {
                 if (!player.isOnline) {
                     MCPets.getLog().info("[MCPets] Rename dialog aborted for ${player.name} (pet=${pet.id}): player went offline before dialog open")
                     return@Runnable
