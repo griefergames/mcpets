@@ -11,6 +11,7 @@ import net.griefergames.mcpets.active.ClusterActivePetStore
 import net.griefergames.mcpets.plotsquared.PlotSquaredPetMetadataListener
 import net.griefergames.mcpets.plotsquared.PlotSquaredPets
 import net.griefergames.mcpets.plotsquared.PlotSquaredPetsListener
+import net.griefergames.singularity.i18n.util.importBreakdownLocale
 import org.bukkit.Bukkit
 import org.bukkit.event.HandlerList
 import java.util.concurrent.ForkJoinPool
@@ -38,6 +39,17 @@ class MCPetsPluginInjector(
             } catch (throwable: Throwable) {
                 plugin.logger.warning("[MCPets] PlotSquared flag registration failed: ${throwable.message}")
             }
+        }
+
+        try {
+            val localeResource = plugin.getResource("locale/de.json")
+            if(localeResource != null) {
+                importBreakdownLocale(localeResource)
+            }else{
+                plugin.logger.warning("Locale file not found")
+            }
+        }catch (exception: Exception) {
+            exception.printStackTrace()
         }
 
     }
