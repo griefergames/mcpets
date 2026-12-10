@@ -12,6 +12,14 @@ class PetDetailsUI(
     6
 ) {
 
+    private val petIconComponent by register(1, 5) {
+        pet.buildItem(pet.icon, false).apply {
+            this.editMeta {
+                it.displayName(pet.displayName(true))
+            }
+        }
+    }
+
 
 
 }

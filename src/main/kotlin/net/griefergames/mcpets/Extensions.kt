@@ -14,6 +14,9 @@ fun petSpriteObject(): Component {
         )
     )
 }
-fun Pet.displayName(): Component {
+fun Pet.displayName(withSprite: Boolean = false): Component {
+    if(withSprite) {
+        return petSpriteObject().append(Component.text(" ").append(i18n("mcpets.pet.${this.id.lowercase()}.name")))
+    }
     return i18n("mcpets.pet.${this.id.lowercase()}.name")
 }
