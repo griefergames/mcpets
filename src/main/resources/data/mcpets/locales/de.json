@@ -187,6 +187,31 @@
               "title": "§cSchließen",
               "lore": "§7Klicke, um das Menü zu schließen"
             }
+          },
+          "pet_interact": {
+            "title": "§8Haustier: {0}",
+            "skins": {
+              "unavailable_title": "§8Skins",
+              "unavailable": "§7Dieses Haustier hat keine Skins."
+            },
+            "ride": {
+              "title": "§6Reiten",
+              "lore": "§7Klicke, um auf deinem Haustier zu reiten",
+              "unavailable_title": "§8Reiten",
+              "unavailable": "§7Dieses Haustier kann nicht geritten werden."
+            },
+            "bag": {
+              "unavailable_title": "§8Tasche",
+              "unavailable": "§7Dieses Haustier hat keine Tasche."
+            },
+            "details": {
+              "title": "§bDetails",
+              "lore": "§7Klicke, um die Details dieses Haustiers zu öffnen"
+            },
+            "back": {
+              "title": "§cZurück",
+              "lore": "§7Klicke, um zur Haustier-Übersicht zurückzukehren"
+            }
           }
         },
         "dialog": {

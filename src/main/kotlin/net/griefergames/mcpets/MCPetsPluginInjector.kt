@@ -15,6 +15,7 @@ import net.griefergames.mcpets.mode.PetModeStore
 import net.griefergames.mcpets.plotsquared.PlotSquaredPetMetadataListener
 import net.griefergames.mcpets.plotsquared.PlotSquaredPets
 import net.griefergames.mcpets.plotsquared.PlotSquaredPetsListener
+import net.griefergames.mcpets.ui.PetInteractionListener
 import net.griefergames.singularity.i18n.util.importBreakdownLocale
 import org.bukkit.Bukkit
 import org.bukkit.event.HandlerList
@@ -33,6 +34,7 @@ class MCPetsPluginInjector(
     private var plotSquaredPetMetadataListener: PlotSquaredPetMetadataListener? = null
     private var levelManager: StandardizedLevelManager? = null
     private var petModeListener: PetModeListener? = null
+    private var petInteractionListener: PetInteractionListener? = null
 
     fun onLoad() {
         val dis = ForkJoinPool().asCoroutineDispatcher()
@@ -64,6 +66,7 @@ class MCPetsPluginInjector(
     fun onEnable() {
         levelManager = StandardizedLevelManager(plugin).also { it.start() }
         enablePetModes()
+        enablePetInteractionMenu()
         enableClusterHandoff()
         enablePlotSquaredPets()
     }
@@ -83,6 +86,9 @@ class MCPetsPluginInjector(
         petModeListener?.stop()
         petModeListener = null
         petModeService = null
+
+        petInteractionListener?.stop()
+        petInteractionListener = null
 
         plotSquaredPetMetadataListener?.stop()
         plotSquaredPetMetadataListener = null
@@ -106,6 +112,12 @@ class MCPetsPluginInjector(
         listener.start()
         petModeService = service
         petModeListener = listener
+    }
+
+    private fun enablePetInteractionMenu() {
+        val listener = PetInteractionListener(plugin)
+        listener.start()
+        petInteractionListener = listener
     }
 
     private fun enableClusterHandoff() {
