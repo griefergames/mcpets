@@ -13,7 +13,6 @@ depend:
   - MythicMobs
   - SingularityI18n
   - SingularityUI
-  - SingularityResourcePack
 softdepend:
   - ModelEngine
   - BetterModel
