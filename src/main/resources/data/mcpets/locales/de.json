@@ -3,6 +3,20 @@
     "key": "de",
     "entries": {
       "mcpets": {
+        "pet": {
+          "example_pet": {
+            "description": "§7Beispiel-Pet für MCPets."
+          },
+          "gift_pet": {
+            "description": "§7Dein neuer Freund begleitet dich\n§7überall hin!"
+          },
+          "xm2_reindeer": {
+            "description": "§7Ein treues Weihnachts-Rentier,\n§7auf dem du reiten kannst."
+          },
+          "xm2_sleigh": {
+            "description": "§7Der fliegende Schlitten des Weihnachtsmanns,\n§7bereit für den nächsten Ausflug."
+          }
+        },
         "inventory": {
           "pets": {
             "title": "§8Deine Pets",
