@@ -1,0 +1,167 @@
+{
+  "breakdown:locale": {
+    "key": "de",
+    "entries": {
+      "mcpets": {
+        "inventory": {
+          "pets": {
+            "title": "§8Deine Pets"
+          },
+          "pet_details": {
+            "title": "§8Pet-Details: {0}",
+            "common": {
+              "none": "§7Keine",
+              "yes": "§aJa",
+              "no": "§cNein"
+            },
+            "header": {
+              "name_with_nickname": "{0} §7(§e{1}§7)",
+              "level": "§7Level: §e{0}",
+              "category": "§7Kategorie: §f{0}",
+              "status": {
+                "active": "§7Status: §aAktiv",
+                "inactive": "§7Status: §7Inaktiv",
+                "respawn_cooldown": "§7Status: §cRespawn-Cooldown ({0})",
+                "revoke_cooldown": "§7Status: §eAbruf-Cooldown ({0})"
+              },
+              "action": {
+                "summon": "§aKlicke, um das Pet zu rufen",
+                "recall": "§cKlicke, um das Pet wegzuschicken"
+              }
+            },
+            "xp": {
+              "title": "§aErfahrung §7({0}%)",
+              "title_max": "§6Erfahrung §7(Max-Level)",
+              "level": "§7Level: §e{0}",
+              "level_progress": "§7Level: §e{0} §8→ §a{1}",
+              "numbers": "§7XP: §f{0} §7/ §f{1}",
+              "remaining": "§7Verbleibend: §e{0} XP",
+              "max_level": "§6Max-Level erreicht!",
+              "total": "§7Gesamt-XP: §f{0}"
+            },
+            "stats": {
+              "no_levels": "§7Keine Level konfiguriert",
+              "max_level": "§6Max-Level erreicht",
+              "hp": {
+                "title": "§cLeben",
+                "current": "§7Aktuell: §c{0} §7/ §c{1}",
+                "max_next": "§7Max-Leben: §f{0} §8→ §a{1}",
+                "regen": "§7Regeneration: §a{0}/s",
+                "regen_next": "§7Regeneration: §f{0}/s §8→ §a{1}/s"
+              },
+              "dmg": {
+                "title": "§6Schaden",
+                "value": "§7Modifikator: §e{0}",
+                "next": "§7Nächstes Level: §f{0} §8→ §a{1}",
+                "buffed": "§7Effektiv (mit Buff): §a{0}"
+              },
+              "res": {
+                "title": "§9Resistenz",
+                "value": "§7Modifikator: §9{0}",
+                "next": "§7Nächstes Level: §f{0} §8→ §a{1}",
+                "buffed": "§7Effektiv (mit Buff): §a{0}"
+              },
+              "pwr": {
+                "title": "§aKraft",
+                "value": "§7Modifikator: §a{0}",
+                "next": "§7Nächstes Level: §f{0} §8→ §a{1}",
+                "buffed": "§7Effektiv (mit Buff): §a{0}"
+              }
+            },
+            "info": {
+              "cooldown": {
+                "title": "§eCooldowns",
+                "respawn": "§7Respawn: §f{0}",
+                "respawn_next": "§7Respawn: §f{0} §8→ §a{1}",
+                "respawn_active": "§cRespawn aktiv: §f{0}",
+                "revoke": "§7Abruf: §f{0}",
+                "revoke_next": "§7Abruf: §f{0} §8→ §a{1}",
+                "revoke_active": "§eAbruf aktiv: §f{0}"
+              },
+              "inventory": {
+                "title": "§6Pet-Tasche",
+                "slots": "§7Plätze: §e{0}",
+                "slots_next": "§7Plätze: §f{0} §8→ §a{1}",
+                "none": "§7Dieses Pet hat keine Tasche"
+              },
+              "ride": {
+                "title": "§6Reiten",
+                "mountable": "§7Reitbar: {0}",
+                "type": "§7Reit-Typ: §f{0}",
+                "permission": "§7Berechtigung: {0}",
+                "permission_granted": "§aVorhanden",
+                "permission_missing": "§cFehlt"
+              },
+              "signals": {
+                "title": "§dSignale",
+                "entry": "§8• §f{0}",
+                "none": "§7Keine Signale verfügbar",
+                "give_stick": "§aKlicke, um den Signal-Stab zu erhalten",
+                "stick_disabled": "§7Signal-Stab über Menü deaktiviert"
+              }
+            },
+            "battle": {
+              "coming_soon": "§7Bald verfügbar",
+              "ability_locked": "§cGesperrt",
+              "type": {
+                "title": "§6Typ"
+              },
+              "level": {
+                "title": "§bBattle-Level"
+              },
+              "rank": {
+                "title": "§eRang"
+              },
+              "team": {
+                "title": "§cTeam"
+              },
+              "ability_1": {
+                "title": "§dFähigkeit 1"
+              },
+              "ability_2": {
+                "title": "§dFähigkeit 2"
+              },
+              "ability_3": {
+                "title": "§8Fähigkeit 3"
+              },
+              "role": {
+                "title": "§6Rolle"
+              }
+            },
+            "skins": {
+              "title": "§dSkins",
+              "lore": "§7Klicke, um die Skins zu öffnen"
+            },
+            "rename": {
+              "title": "§eUmbenennen",
+              "current": "§7Aktueller Name: §e{0}",
+              "lore": "§7Klicke, um dein Pet umzubenennen",
+              "requires_active": "§cPet muss aktiv sein, um es umzubenennen"
+            },
+            "summon": {
+              "summon_title": "§aRufen",
+              "summon_lore": "§7Klicke, um dein Pet zu rufen",
+              "recall_title": "§cWegschicken",
+              "recall_lore": "§7Klicke, um dein Pet wegzuschicken",
+              "cooldown": "§cCooldown aktiv ({0})"
+            },
+            "bag": {
+              "title": "§6Tasche",
+              "lore": "§7Plätze: §e{0}",
+              "click": "§aKlicke, um die Pet-Tasche zu öffnen",
+              "disabled": {
+                "title": "§cTasche (nicht verfügbar)",
+                "no_inventory": "§7Dieses Pet hat keine Tasche",
+                "not_active": "§cPet muss auf diesem Server aktiv sein"
+              }
+            },
+            "close": {
+              "title": "§cSchließen",
+              "lore": "§7Klicke, um das Menü zu schließen"
+            }
+          }
+        }
+      }
+    }
+  }
+}
