@@ -2,14 +2,13 @@ package net.griefergames.mcpets.ui
 
 import fr.nocsy.mcpets.data.Pet
 import fr.nocsy.mcpets.data.livingpets.PetStats
+import net.griefergames.mcpets.descriptionLore
 import net.griefergames.mcpets.displayName
-import net.griefergames.mcpets.hasI18nTranslation
 import net.griefergames.singularity.ui.framework.UIClickEvent
 import net.griefergames.singularity.ui.framework.component.UIItem
 import net.griefergames.singularity.ui.library.standard.InventoryUI
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.i18n
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
@@ -38,7 +37,7 @@ class PetUIItem(val pet: Pet, val context: InventoryUI) : UIItem() {
             meta.displayName(title)
 
             val lore = mutableListOf<Component>()
-            lore.addAll(resolveDescriptionLore(meta.lore()))
+            lore.addAll(pet.descriptionLore(meta.lore()))
             lore.add(statusComponent(player, active, stats))
 
             val currentLevel = stats?.currentLevel
@@ -79,19 +78,6 @@ class PetUIItem(val pet: Pet, val context: InventoryUI) : UIItem() {
         PetDetailsUI(pet).withPrevious(context).open(event.whoClicked)
     }
 
-    private fun resolveDescriptionLore(upstreamLore: List<Component>?): List<Component> {
-        val descriptionKey = "mcpets.pet.${pet.id.lowercase()}.description"
-        if (hasI18nTranslation(descriptionKey)) {
-            return listOf(i18n(descriptionKey))
-        }
-        return upstreamLore.orEmpty().filterNot { line ->
-            PlainTextComponentSerializer.plainText()
-                .serialize(line)
-                .trim()
-                .equals(LEGACY_SUMMON_HINT, ignoreCase = true)
-        }
-    }
-
     private fun statusComponent(player: Player, active: Pet?, stats: PetStats?): Component {
         return when {
             active != null -> i18n("mcpets.inventory.pets.item.status.active")
@@ -107,9 +93,5 @@ class PetUIItem(val pet: Pet, val context: InventoryUI) : UIItem() {
                 i18n("mcpets.inventory.pets.item.status.locked")
             else -> i18n("mcpets.inventory.pets.item.status.available")
         }
-    }
-
-    companion object {
-        private const val LEGACY_SUMMON_HINT = "Click to summon"
     }
 }
