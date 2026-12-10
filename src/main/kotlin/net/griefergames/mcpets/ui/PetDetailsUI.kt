@@ -8,13 +8,12 @@ import fr.nocsy.mcpets.data.livingpets.PetLevel
 import fr.nocsy.mcpets.data.livingpets.PetStats
 import fr.nocsy.mcpets.data.sql.PlayerData
 import fr.nocsy.mcpets.listeners.PetInteractionMenuListener
-import io.papermc.paper.datacomponent.DataComponentTypes
 import net.griefergames.mcpets.displayName
+import net.griefergames.singularity.resourcepack.extension.setCustomModelData
 import net.griefergames.singularity.ui.bukkitThread
 import net.griefergames.singularity.ui.framework.UIClickEvent
 import net.griefergames.singularity.ui.framework.component.UIItem
 import net.griefergames.singularity.ui.library.standard.InventoryUI
-import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.i18n
 import org.bukkit.Material
@@ -601,7 +600,7 @@ class PetDetailsUI(
             val provided = context.battleDisplay(player, slot)
             if (provided != null) {
                 return if (provided.locked) {
-                    buildIcon(LOCKED_SLOT_MATERIAL, provided.title, provided.lore, LOCKED_SLOT_ITEM_MODEL)
+                    buildLockedIcon(provided.title, provided.lore)
                 } else {
                     buildIcon(provided.material, provided.title, provided.lore)
                 }
@@ -614,7 +613,7 @@ class PetDetailsUI(
                 PetBattleSlot.TEAM -> Triple(Material.RED_BANNER, "mcpets.inventory.pet_details.battle.team.title", false)
                 PetBattleSlot.ABILITY_1 -> Triple(Material.ENCHANTED_BOOK, "mcpets.inventory.pet_details.battle.ability_1.title", false)
                 PetBattleSlot.ABILITY_2 -> Triple(Material.BOOK, "mcpets.inventory.pet_details.battle.ability_2.title", false)
-                PetBattleSlot.ABILITY_3 -> Triple(LOCKED_SLOT_MATERIAL, "mcpets.inventory.pet_details.battle.ability_3.title", true)
+                PetBattleSlot.ABILITY_3 -> Triple(Material.RED_STAINED_GLASS_PANE, "mcpets.inventory.pet_details.battle.ability_3.title", true)
                 PetBattleSlot.ROLE -> Triple(Material.COMPASS, "mcpets.inventory.pet_details.battle.role.title", false)
             }
 
@@ -624,12 +623,11 @@ class PetDetailsUI(
                 }
                 add(i18n("mcpets.inventory.pet_details.battle.coming_soon"))
             }
-            return buildIcon(
-                material,
-                i18n(titleKey),
-                lore,
-                itemModel = if (locked) LOCKED_SLOT_ITEM_MODEL else null
-            )
+            return if (locked) {
+                buildLockedIcon(i18n(titleKey), lore)
+            } else {
+                buildIcon(material, i18n(titleKey), lore)
+            }
         }
     }
 
@@ -800,23 +798,26 @@ class PetDetailsUI(
     companion object {
         private const val XP_SEGMENTS = 7
         private const val CLICK_SOUND = "griefergames:gui.click_general"
-        private val LOCKED_SLOT_MATERIAL = Material.RED_STAINED_GLASS_PANE
-        private val LOCKED_SLOT_ITEM_MODEL = Key.key("griefergames", "custom/gui/buttons/locked_slot")
+
+        private fun buildLockedIcon(
+            title: Component,
+            lore: List<Component>
+        ): ItemStack {
+            return buildIcon(Material.RED_STAINED_GLASS_PANE, title, lore).apply {
+                setCustomModelData("gui", "locked_slot")
+            }
+        }
 
         private fun buildIcon(
             material: Material,
             title: Component,
-            lore: List<Component>,
-            itemModel: Key? = null
+            lore: List<Component>
         ): ItemStack {
             return ItemStack(material).apply {
                 editMeta { meta ->
                     meta.displayName(title)
                     meta.lore(lore)
                     meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
-                }
-                if (itemModel != null) {
-                    setData(DataComponentTypes.ITEM_MODEL, itemModel)
                 }
             }
         }
