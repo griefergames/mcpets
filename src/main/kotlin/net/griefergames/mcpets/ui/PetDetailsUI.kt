@@ -27,9 +27,7 @@ class PetDetailsUI(
     private val battleProfileProvider: PetBattleProfileProvider = NoOpPetBattleProfileProvider
 ) : InventoryUI(
     title = i18n("mcpets.inventory.pet_details.title", pet.displayName()),
-    rowCount = 6,
-    hasSpacers = false,
-    hasBackButton = null
+    rowCount = 6
 ) {
 
     init {
