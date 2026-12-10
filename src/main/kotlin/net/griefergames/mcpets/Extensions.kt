@@ -1,5 +1,6 @@
 package net.griefergames.mcpets
 
+import fr.nocsy.mcpets.MCPets
 import fr.nocsy.mcpets.data.Pet
 import net.griefergames.singularity.i18n.I18nService
 import net.kyori.adventure.key.Key

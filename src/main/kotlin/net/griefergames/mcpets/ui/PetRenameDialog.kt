@@ -294,7 +294,7 @@ object PetRenameDialog {
         if (Bukkit.isPrimaryThread()) {
             block()
         } else {
-            Bukkit.getScheduler().runTask(MCPets.getInstance(), Runnable(block))
+            Bukkit.getScheduler().runTask(JavaPlugin.getPlugin(MCPets::class.java), Runnable(block))
         }
     }
 
