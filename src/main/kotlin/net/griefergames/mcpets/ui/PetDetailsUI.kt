@@ -6,7 +6,6 @@ import fr.nocsy.mcpets.data.PetSkin
 import fr.nocsy.mcpets.data.config.GlobalConfig
 import fr.nocsy.mcpets.data.livingpets.PetLevel
 import fr.nocsy.mcpets.data.livingpets.PetStats
-import fr.nocsy.mcpets.data.sql.PlayerData
 import fr.nocsy.mcpets.listeners.PetInteractionMenuListener
 import io.papermc.paper.datacomponent.DataComponentTypes
 import net.griefergames.mcpets.displayName
@@ -89,14 +88,11 @@ class PetDetailsUI(
     }
 
     internal fun resolveNickname(player: Player, active: Pet?): String? {
-        val activeName = active?.currentName?.takeIf { it.isNotBlank() }
-        if (activeName != null) return activeName
-        val copyName = pet.currentName?.takeIf { it.isNotBlank() }
-        if (copyName != null) return copyName
-        return PlayerData.get(player.uniqueId)
-            ?.mapOfRegisteredNames
-            ?.get(pet.id)
-            ?.takeIf { it.isNotBlank() }
+        return pet.resolveNicknameFor(player, active)
+    }
+
+    internal suspend fun reopen(player: Player) {
+        PetDetailsUI(pet, battleProfileProvider).withPrevious(previousUI).open(player)
     }
 
     internal fun effectiveInventorySize(active: Pet?, stats: PetStats?): Int {
@@ -696,9 +692,9 @@ class PetDetailsUI(
             bukkitThread<Unit> {
                 val active = context.activeInstance(player)
                 if (active != null && active.isStillHere()) {
-                    active.setLastInteractedWith(player)
-                    player.closeInventory()
-                    PetInteractionMenuListener.changeName(player)
+                    PetRenameDialog.open(player, context.pet) {
+                        context.reopen(player)
+                    }
                 }
             }
         }
