@@ -80,6 +80,7 @@ dependencies {
 
     compileOnly(ggcloud.singularity.ui)
     compileOnly(ggcloud.singularity.i18n.bukkit)
+    compileOnly(ggcloud.singularity.resourcepack)
 
     compileOnly("org.projectlombok:lombok:1.18.44")
     annotationProcessor("org.projectlombok:lombok:1.18.44")
