@@ -1,0 +1,13 @@
+# Global pet level standardization & cap (GrieferGames)
+levelCap: 20
+
+xp:
+  # XP needed from level 1 to 2
+  base: 100
+  # Multiplier applied to each subsequent level step
+  # threshold(n) = sum_{k=2..n} round(base * growth^(k-2)), threshold(1) = 0
+  growth: 1.15
+
+# Optional global level display name template ({level} = 1-based level number).
+# Leave empty ("") to keep each pet's own level names (pets without Levels fall back to "Level {level}").
+levelName: "Level {level}"

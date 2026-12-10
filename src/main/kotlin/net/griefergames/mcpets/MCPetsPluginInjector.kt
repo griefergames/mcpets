@@ -8,6 +8,7 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import net.griefergames.cluster.primitive.cluster.ClusterManager
 import net.griefergames.mcpets.active.ClusterActivePetListener
 import net.griefergames.mcpets.active.ClusterActivePetStore
+import net.griefergames.mcpets.levels.StandardizedLevelManager
 import net.griefergames.mcpets.mode.PetModeListener
 import net.griefergames.mcpets.mode.PetModeService
 import net.griefergames.mcpets.mode.PetModeStore
@@ -30,6 +31,7 @@ class MCPetsPluginInjector(
     private var activePetListener: ClusterActivePetListener? = null
     private var plotSquaredPetsListener: PlotSquaredPetsListener? = null
     private var plotSquaredPetMetadataListener: PlotSquaredPetMetadataListener? = null
+    private var levelManager: StandardizedLevelManager? = null
     private var petModeListener: PetModeListener? = null
 
     fun onLoad() {
@@ -60,12 +62,24 @@ class MCPetsPluginInjector(
     }
 
     fun onEnable() {
+        levelManager = StandardizedLevelManager(plugin).also { it.start() }
         enablePetModes()
         enableClusterHandoff()
         enablePlotSquaredPets()
     }
 
+    fun onPetsLoaded() {
+        levelManager?.onPetsLoaded()
+    }
+
+    fun onPlayerDataLoaded() {
+        levelManager?.onPlayerDataLoaded()
+    }
+
     fun onDisable() {
+        levelManager?.stop()
+        levelManager = null
+
         petModeListener?.stop()
         petModeListener = null
         petModeService = null

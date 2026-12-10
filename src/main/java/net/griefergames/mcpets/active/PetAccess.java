@@ -47,6 +47,10 @@ public final class PetAccess {
         return Pet.getActivePets();
     }
 
+    public static List<Pet> objectPets() {
+        return Pet.getObjectPets();
+    }
+
     public static String skinPathId(PetSkin skin) {
         return skin.getPathId();
     }
