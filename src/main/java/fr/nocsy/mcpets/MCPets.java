@@ -84,6 +84,9 @@ public class MCPets extends JavaPlugin {
         LanguageConfig.getInstance().init();
         BlacklistConfig.getInstance().init();
         PetConfig.loadPets(AbstractConfig.getPath() + "Pets/", true);
+        if (instance != null && instance.pluginInjector != null) {
+            instance.pluginInjector.onPetsLoaded();
+        }
         CategoryConfig.load(AbstractConfig.getPath() + "Categories/", true);
 
         // Run DB initialization asynchronously to avoid freezing the main thread.
@@ -108,6 +111,9 @@ public class MCPets extends JavaPlugin {
      * still pending, then runs heavy MySQL writes on the main thread once DB connects.
      */
     private static void scheduleDbDependentTasks() {
+        if (instance != null && instance.pluginInjector != null) {
+            instance.pluginInjector.onPlayerDataLoaded();
+        }
         PetStats.saveStats();
         if (GlobalConfig.getInstance().isVelocityEnabled()) {
             VelocitySyncManager.init();
