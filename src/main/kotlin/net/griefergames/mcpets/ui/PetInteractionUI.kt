@@ -7,7 +7,6 @@ import fr.nocsy.mcpets.data.config.Language
 import fr.nocsy.mcpets.data.livingpets.PetStats
 import fr.nocsy.mcpets.listeners.PetInteractionMenuListener
 import io.papermc.paper.datacomponent.DataComponentTypes
-import net.griefergames.mcpets.active.PetAccess
 import net.griefergames.mcpets.descriptionLore
 import net.griefergames.mcpets.displayName
 import net.griefergames.mcpets.mode.PetCombatMode
@@ -54,7 +53,7 @@ class PetInteractionUI(
     }
 
     internal fun activePet(player: Player): Pet? {
-        if (pet.isStillHere() && PetAccess.owner(pet) == player.uniqueId) {
+        if (pet.isStillHere()) {
             return pet
         }
         return pet.activeInstanceFor(player)
