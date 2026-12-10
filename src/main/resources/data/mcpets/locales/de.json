@@ -164,8 +164,7 @@
             "rename": {
               "title": "§eUmbenennen",
               "current": "§7Aktueller Name: §e{0}",
-              "lore": "§7Klicke, um dein Pet umzubenennen",
-              "requires_active": "§cPet muss aktiv sein, um es umzubenennen"
+              "lore": "§7Klicke, um dein Pet umzubenennen"
             },
             "summon": {
               "summon_title": "§aRufen",
@@ -207,7 +206,7 @@
             "reset_success": "§aDer Name deines Pets wurde zurückgesetzt.",
             "error": {
               "disabled": "§cDas Umbenennen von Pets ist derzeit deaktiviert.",
-              "not_active": "§cDein Pet muss aktiv sein, um es umzubenennen.",
+              "no_permission": "§cDu hast keine Berechtigung, dieses Pet umzubenennen.",
               "empty": "§cBitte gib einen gültigen Namen ein.",
               "too_long": "§cDer Name darf maximal {0} Zeichen lang sein.",
               "blacklisted": "§cDer Name enthält ein nicht erlaubtes Wort (§e{0}§c)."

@@ -5,6 +5,8 @@ import fr.nocsy.mcpets.PPermission
 import fr.nocsy.mcpets.data.Pet
 import fr.nocsy.mcpets.data.config.GlobalConfig
 import fr.nocsy.mcpets.data.config.Language
+import fr.nocsy.mcpets.data.sql.Databases
+import fr.nocsy.mcpets.data.sql.PlayerData
 import fr.nocsy.mcpets.utils.Utils
 import io.papermc.paper.dialog.Dialog
 import io.papermc.paper.dialog.DialogResponseView
@@ -26,10 +28,11 @@ import net.kyori.adventure.translation.GlobalTranslator
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.plugin.java.JavaPlugin
+import java.util.UUID
 import java.util.logging.Level
 
 /**
- * Paper Dialog for renaming an active pet.
+ * Paper Dialog for renaming a pet (active or inactive).
  *
  * Dialog packets skip singularity-i18n's packet rewriter, so all [i18n] components
  * rendered inside the dialog must be resolved via [GlobalTranslator] before [Player.showDialog].
@@ -54,13 +57,13 @@ object PetRenameDialog {
                 return@runOnMain
             }
 
-            val active = pet.activeInstanceFor(player)
-            if (active == null || !active.isStillHere()) {
-                val activeCount = Pet.getActivePetsForOwner(player.uniqueId).size
-                MCPets.getLog().info("[MCPets] Rename dialog aborted for ${player.name} (pet=${pet.id}): pet is not active (activePets=$activeCount)")
-                player.sendMessage(i18n("mcpets.dialog.rename.error.not_active"))
+            if (!canRenamePet(player, pet)) {
+                MCPets.getLog().info("[MCPets] Rename dialog aborted for ${player.name} (pet=${pet.id}): missing pet permission (${pet.permission})")
+                player.sendMessage(i18n("mcpets.dialog.rename.error.no_permission"))
                 return@runOnMain
             }
+
+            val active = pet.activeInstanceFor(player)
 
             val maxNameLength = GlobalConfig.getInstance().maxNameLength.coerceAtLeast(1)
             val hasColorPermission = player.hasPermission(PPermission.COLOR.permission)
@@ -186,10 +189,9 @@ object PetRenameDialog {
                 return@runOnMain
             }
 
-            val active = pet.activeInstanceFor(player)
-            if (active == null || !active.isStillHere()) {
-                MCPets.getLog().info("[MCPets] Rename confirm aborted for ${player.name} (pet=${pet.id}): pet is no longer active")
-                player.sendMessage(i18n("mcpets.dialog.rename.error.not_active"))
+            if (!canRenamePet(player, pet)) {
+                MCPets.getLog().info("[MCPets] Rename confirm aborted for ${player.name} (pet=${pet.id}): missing pet permission (${pet.permission})")
+                player.sendMessage(i18n("mcpets.dialog.rename.error.no_permission"))
                 return@runOnMain
             }
 
@@ -208,7 +210,7 @@ object PetRenameDialog {
 
             val removeTag = Utils.stripColors(Language.TAG_TO_REMOVE_NAME.message)
             if (Utils.stripColors(sanitized).equals(removeTag, ignoreCase = true)) {
-                active.setDisplayName(Language.TAG_TO_REMOVE_NAME.message, true, false)
+                resetPetName(player, pet)
                 player.sendMessage(i18n("mcpets.dialog.rename.reset_success"))
                 triggerDone(onDone)
                 return@runOnMain
@@ -236,8 +238,17 @@ object PetRenameDialog {
                 return@runOnMain
             }
 
-            active.setDisplayName(sanitized, true, stripColor)
-            val appliedName = active.currentName?.takeIf { it.isNotBlank() } ?: sanitized
+            val active = pet.activeInstanceFor(player)
+            val appliedName = if (active != null && active.isStillHere()) {
+                active.setDisplayName(sanitized, true, stripColor)
+                active.currentName?.takeIf { it.isNotBlank() } ?: if (stripColor) plainName else sanitized
+            } else {
+                val storedName = if (stripColor) plainName else sanitized
+                val pd = PlayerData.get(player.uniqueId)
+                pd.mapOfRegisteredNames[pet.id] = storedName
+                savePlayerData(player.uniqueId, pd)
+                storedName
+            }
             player.sendMessage(i18n("mcpets.dialog.rename.success", Utils.toComponent(appliedName)))
             triggerDone(onDone)
         }
@@ -256,23 +267,47 @@ object PetRenameDialog {
                 return@runOnMain
             }
 
-            val active = pet.activeInstanceFor(player)
-            if (active == null || !active.isStillHere()) {
-                MCPets.getLog().info("[MCPets] Rename reset aborted for ${player.name} (pet=${pet.id}): pet is no longer active")
-                player.sendMessage(i18n("mcpets.dialog.rename.error.not_active"))
+            if (!canRenamePet(player, pet)) {
+                MCPets.getLog().info("[MCPets] Rename reset aborted for ${player.name} (pet=${pet.id}): missing pet permission (${pet.permission})")
+                player.sendMessage(i18n("mcpets.dialog.rename.error.no_permission"))
                 return@runOnMain
             }
 
-            active.setDisplayName(Language.TAG_TO_REMOVE_NAME.message, true, false)
+            resetPetName(player, pet)
             player.sendMessage(i18n("mcpets.dialog.rename.reset_success"))
             triggerDone(onDone)
         }
     }
 
+    private fun resetPetName(player: Player, pet: Pet) {
+        val active = pet.activeInstanceFor(player)
+        if (active != null && active.isStillHere()) {
+            active.setDisplayName(Language.TAG_TO_REMOVE_NAME.message, true, false)
+        } else {
+            val pd = PlayerData.get(player.uniqueId)
+            pd.mapOfRegisteredNames.remove(pet.id)
+            savePlayerData(player.uniqueId, pd)
+        }
+    }
+
+    private fun savePlayerData(uuid: UUID, pd: PlayerData) {
+        if (GlobalConfig.getInstance().isDatabaseSupport) {
+            Databases.savePlayerDataAsync(uuid)
+        } else {
+            pd.save()
+        }
+    }
+
+    private fun canRenamePet(player: Player, pet: Pet): Boolean {
+        if (!pet.isCheckPermission) return true
+        val permission = pet.permission?.takeIf { it.isNotBlank() } ?: return true
+        return player.hasPermission(permission)
+    }
+
     private fun resolveInitialName(
         player: Player,
         pet: Pet,
-        active: Pet,
+        active: Pet?,
         hasColorPermission: Boolean,
         inputMaxLength: Int
     ): String {
