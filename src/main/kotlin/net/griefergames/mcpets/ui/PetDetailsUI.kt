@@ -93,12 +93,6 @@ class PetDetailsUI(
             ?.takeIf { it.isNotBlank() }
     }
 
-    internal fun resolveCategoryNames(): List<String> {
-        return Category.getCategories()
-            .filter { category -> category.pets.any { it.id == pet.id } }
-            .mapNotNull { it.displayName?.takeIf { name -> name.isNotBlank() } }
-    }
-
     internal fun effectiveInventorySize(active: Pet?, stats: PetStats?): Int {
         if (active != null) return active.inventorySize
         val raw = stats?.extendedInventorySize ?: pet.defaultInventorySize
@@ -136,7 +130,6 @@ class PetDetailsUI(
             val active = context.activeInstance(player)
             val stats = context.resolveStats(player)
             val nickname = context.resolveNickname(player, active)
-            val categories = context.resolveCategoryNames()
 
             val baseStack = context.pet.buildItem(context.pet.icon, true)
             baseStack.editMeta { meta ->
@@ -155,14 +148,6 @@ class PetDetailsUI(
                 stats?.currentLevel?.let { level ->
                     lore.add(i18n("mcpets.inventory.pet_details.header.level", level.levelName))
                 }
-
-                val categoryText: Any = if (categories.isEmpty()) {
-                    i18n("mcpets.inventory.pet_details.common.none")
-                } else {
-                    categories.joinToString(", ")
-                }
-                lore.add(i18n("mcpets.inventory.pet_details.header.category", categoryText))
-
                 lore.add(statusComponent(active, stats))
                 lore.add(Component.empty())
                 lore.add(
