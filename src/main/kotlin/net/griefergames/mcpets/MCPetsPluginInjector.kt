@@ -42,7 +42,7 @@ class MCPetsPluginInjector(
         }
 
         try {
-            val localeResource = plugin.getResource("locale/de.json")
+            val localeResource = plugin.getResource("data/mcpets/locales/de.json")
             if(localeResource != null) {
                 importBreakdownLocale(localeResource)
             }else{
