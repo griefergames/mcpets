@@ -25,19 +25,20 @@ class PetUIItem(val pet: Pet, val context: InventoryUI) : UIItem() {
         // configured description lore without appending the English upstream stats block.
         val petItemStack = pet.buildItem(pet.icon?.clone(), false)
         petItemStack.editMeta { meta ->
+            val viewerLocale = player.locale()
             val title = if (nickname != null) {
                 i18n(
                     "mcpets.inventory.pets.item.name_with_nickname",
-                    pet.displayName(true),
+                    pet.displayName(true, viewerLocale),
                     nickname
                 )
             } else {
-                pet.displayName(true)
+                pet.displayName(true, viewerLocale)
             }
             meta.displayName(title)
 
             val lore = mutableListOf<Component>()
-            lore.addAll(pet.descriptionLore(meta.lore()))
+            lore.addAll(pet.descriptionLore(meta.lore(), viewerLocale))
             lore.add(statusComponent(player, active, stats))
 
             val currentLevel = stats?.currentLevel
