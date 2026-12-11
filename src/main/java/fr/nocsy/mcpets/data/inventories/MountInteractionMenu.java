@@ -5,6 +5,9 @@ import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
 import lombok.Getter;
+// @GrieferGames Start -->
+import net.griefergames.mcpets.ui.UIAccessor;
+// @GrieferGames End <--
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
@@ -22,8 +25,14 @@ public class MountInteractionMenu {
 
     @Getter
     private final Inventory inventory;
+    // @GrieferGames Start -->
+    private final Pet pet;
+    // @GrieferGames End <--
 
     public MountInteractionMenu(final Pet pet, final UUID owner) {
+        // @GrieferGames Start -->
+        this.pet = pet;
+        // @GrieferGames End <--
         // If the taming is incomplete then there is no mount menu available
         if (pet.getTamingProgress() < 1) {
             inventory = null;
@@ -48,7 +57,11 @@ public class MountInteractionMenu {
     }
 
     public void open(final Player p) {
-        if (inventory != null)
-            p.openInventory(inventory);
+        // @GrieferGames Start -->
+        // Use GrieferGames Menu instead of the default inventory to open the menu
+        if (inventory != null) UIAccessor.INSTANCE.openPetInteractionMenu(p, pet);
+//        if (inventory != null)
+//            p.openInventory(inventory);
+        // @GrieferGames End <--
     }
 }
